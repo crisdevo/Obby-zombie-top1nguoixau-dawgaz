@@ -1,0 +1,252 @@
+local player = game:GetService("Players").LocalPlayer
+local reloadRemote = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Reload")
+local shotRemote = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Gunshot")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+
+-- UI Core Setup
+local ScreenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+local MainFrame = Instance.new("Frame", ScreenGui)
+local UICorner = Instance.new("UICorner", MainFrame)
+local MainStroke = Instance.new("UIStroke", MainFrame)
+
+MainFrame.Name = "JayMenu"
+MainFrame.Size = UDim2.new(0, 220, 0, 240) -- Increased height slightly for the new button
+MainFrame.Position = UDim2.new(0.1, 0, 0.1, 0)
+MainFrame.BackgroundColor3 = Color3.new(0, 0, 0) 
+MainFrame.Draggable = true
+MainFrame.Active = true
+MainFrame.ClipsDescendants = true 
+UICorner.CornerRadius = UDim.new(0, 12)
+MainStroke.Thickness = 2
+
+-- Header Area
+local Header = Instance.new("TextLabel", MainFrame)
+Header.Size = UDim2.new(1, 0, 0, 25)
+Header.Position = UDim2.new(0, 0, 0, 5)
+Header.BackgroundTransparency = 1
+Header.Text = 'top1nguoixau-dawgaz Script'
+Header.Font = Enum.Font.GothamBold
+Header.TextSize = 13
+
+local SubHeader = Instance.new("TextLabel", MainFrame)
+SubHeader.Size = UDim2.new(1, 0, 0, 15)
+SubHeader.Position = UDim2.new(0, 0, 0, 22)
+SubHeader.BackgroundTransparency = 1
+SubHeader.Text = "Zombie Obby"
+SubHeader.Font = Enum.Font.GothamBold
+SubHeader.TextSize = 11
+
+local FoldBtn = Instance.new("TextButton", MainFrame)
+FoldBtn.Size = UDim2.new(0, 30, 0, 30)
+FoldBtn.Position = UDim2.new(1, -35, 0, 2)
+FoldBtn.BackgroundTransparency = 1
+FoldBtn.Text = "▲"
+FoldBtn.TextSize = 16
+FoldBtn.Font = Enum.Font.GothamBold
+
+local Content = Instance.new("Frame", MainFrame)
+Content.Size = UDim2.new(1, 0, 1, -45)
+Content.Position = UDim2.new(0, 0, 0, 45)
+Content.BackgroundTransparency = 1
+
+local function styleElement(el)
+    Instance.new("UICorner", el).CornerRadius = UDim.new(0, 6)
+    local stroke = Instance.new("UIStroke", el)
+    stroke.Thickness = 1.2
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    el.BackgroundColor3 = Color3.new(0, 0, 0)
+    el.Font = Enum.Font.GothamBold
+    return stroke
+end
+
+-- AUTO KILL BUTTON
+local Toggle = Instance.new("TextButton", Content)
+Toggle.Size = UDim2.new(0, 95, 0, 30)
+Toggle.Position = UDim2.new(0.05, 0, 0, 0)
+local s1 = styleElement(Toggle)
+Toggle.Text = "AUTO KILL: OFF"
+Toggle.TextSize = 8
+Toggle.ZIndex = 5
+
+-- WARNING LABEL
+local EquipWarn = Instance.new("TextLabel", Toggle)
+EquipWarn.Size = UDim2.new(1, 0, 0, 12)
+EquipWarn.Position = UDim2.new(0, 0, 0.6, 0)
+EquipWarn.BackgroundTransparency = 1
+EquipWarn.Text = "EQUIP WEAPON!"
+EquipWarn.Font = Enum.Font.GothamBold
+EquipWarn.TextSize = 8
+EquipWarn.Visible = false
+EquipWarn.ZIndex = 6
+
+-- Walk Through Wall
+local NoclipToggle = Instance.new("TextButton", Content)
+NoclipToggle.Size = UDim2.new(0, 95, 0, 30)
+NoclipToggle.Position = UDim2.new(0.52, 0, 0, 0)
+local sN = styleElement(NoclipToggle)
+NoclipToggle.Text = "WALK THROUGH WALL: OFF"
+NoclipToggle.TextSize = 6
+
+-- Invisible Path
+local AirToggle = Instance.new("TextButton", Content)
+AirToggle.Size = UDim2.new(0, 95, 0, 25)
+AirToggle.Position = UDim2.new(0.05, 0, 0.22, 0)
+local s2 = styleElement(AirToggle)
+AirToggle.Text = "INVISIBLE PATH: OFF"
+AirToggle.TextSize = 7
+
+-- Inf Jump
+local InfJumpToggle = Instance.new("TextButton", Content)
+InfJumpToggle.Size = UDim2.new(0, 95, 0, 25)
+InfJumpToggle.Position = UDim2.new(0.52, 0, 0.22, 0)
+local sIJ = styleElement(InfJumpToggle)
+InfJumpToggle.Text = "INF JUMP: OFF"
+InfJumpToggle.TextSize = 8
+
+-- NEW: AUTO RELOAD BUTTON
+local ReloadToggle = Instance.new("TextButton", Content)
+ReloadToggle.Size = UDim2.new(0, 95, 0, 25)
+ReloadToggle.Position = UDim2.new(0.05, 0, 0.40, 0)
+local sRel = styleElement(ReloadToggle)
+ReloadToggle.Text = "AUTO RELOAD: OFF"
+ReloadToggle.TextSize = 7
+
+-- SPEED BOX (Moved down slightly)
+local SpeedBox = Instance.new("TextBox", Content)
+SpeedBox.Size = UDim2.new(0, 95, 0, 25)
+SpeedBox.Position = UDim2.new(0.52, 0, 0.40, 0)
+local sSpeed = styleElement(SpeedBox)
+SpeedBox.Text = "16"
+SpeedBox.PlaceholderText = "Speed..."
+SpeedBox.TextSize = 9
+
+-- Auto Checkpoint
+local ObbyToggle = Instance.new("TextButton", Content)
+ObbyToggle.Size = UDim2.new(0, 194, 0, 25)
+ObbyToggle.Position = UDim2.new(0.5, -97, 0.60, 0)
+local s4 = styleElement(ObbyToggle)
+ObbyToggle.Text = "AUTO CHECKPOINT: START"
+ObbyToggle.TextSize = 9
+
+local ResetBtn = Instance.new("TextButton", Content)
+ResetBtn.Size = UDim2.new(0, 194, 0, 25)
+ResetBtn.Position = UDim2.new(0.5, -97, 0.78, 0)
+local s5 = styleElement(ResetBtn)
+ResetBtn.Text = "RESET PROGRESS"
+ResetBtn.TextSize = 8
+
+-- RGB SYNC
+task.spawn(function()
+    while true do
+        local color = Color3.fromHSV(tick() % 5 / 5, 1, 1)
+        MainStroke.Color = color
+        s1.Color, sN.Color, s2.Color, sIJ.Color, sRel.Color, sSpeed.Color, s4.Color, s5.Color = color, color, color, color, color, color, color, color
+        Header.TextColor3, SubHeader.TextColor3, FoldBtn.TextColor3, Toggle.TextColor3, NoclipToggle.TextColor3, AirToggle.TextColor3, InfJumpToggle.TextColor3, ReloadToggle.TextColor3, SpeedBox.TextColor3, ObbyToggle.TextColor3, ResetBtn.TextColor3, EquipWarn.TextColor3 = color, color, color, color, color, color, color, color, color, color, color, color
+        task.wait()
+    end
+end)
+
+-- LOGIC: AUTO RELOAD
+local autoReloadEnabled = false
+ReloadToggle.MouseButton1Click:Connect(function()
+    autoReloadEnabled = not autoReloadEnabled
+    ReloadToggle.Text = autoReloadEnabled and "AUTO RELOAD: ON" or "AUTO RELOAD: OFF"
+    if autoReloadEnabled then
+        task.spawn(function()
+            while autoReloadEnabled do
+                local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
+                if tool then
+                    reloadRemote:FireServer(tool)
+                end
+                task.wait(0.5) -- Checks and reloads every half second
+            end
+        end)
+    end
+end)
+
+-- LOGIC: AUTO KILL
+local Toggled = false
+Toggle.MouseButton1Click:Connect(function()
+    Toggled = not Toggled
+    if not Toggled then 
+        Toggle.Text = "AUTO KILL: OFF"
+        EquipWarn.Visible = false 
+    end
+    if Toggled then
+        task.spawn(function()
+            while Toggled do
+                local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
+                local zombies = workspace:FindFirstChild("AliveZombies")
+                
+                if not tool then
+                    EquipWarn.Visible = true
+                    Toggle.Text = "AUTO KILL: ON"
+                    Toggle.TextYAlignment = Enum.TextYAlignment.Top
+                else
+                    EquipWarn.Visible = false
+                    Toggle.Text = "AUTO KILL: ON"
+                    Toggle.TextYAlignment = Enum.TextYAlignment.Center
+                    if zombies then
+                        reloadRemote:FireServer(tool)
+                        for _, z in pairs(zombies:GetChildren()) do
+                            local p = z:FindFirstChild("Head") or z:FindFirstChild("HumanoidRootPart")
+                            if p and z:FindFirstChild("Humanoid") and z.Humanoid.Health > 0 then
+                                for i = 1, 20 do shotRemote:FireServer(tool, {z}, false, p.Position) end
+                            end
+                        end
+                    end
+                end
+                task.wait(0.1)
+            end
+        end)
+    end
+end)
+
+-- OTHER LOGICS
+local noclip = false
+NoclipToggle.MouseButton1Click:Connect(function() noclip = not noclip NoclipToggle.Text = noclip and "WALK THROUGH WALL: ON" or "WALK THROUGH WALL: OFF" end)
+RunService.Stepped:Connect(function() if noclip and player.Character then for _, part in pairs(player.Character:GetDescendants()) do if part:IsA("BasePart") then part.CanCollide = false end end end end)
+
+local infJump = false
+InfJumpToggle.MouseButton1Click:Connect(function() infJump = not infJump InfJumpToggle.Text = infJump and "INF JUMP: ON" or "INF JUMP: OFF" end)
+UIS.JumpRequest:Connect(function() if infJump and player.Character then local hum = player.Character:FindFirstChildOfClass("Humanoid") if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end end end)
+
+local airWalking = false
+local airPart = Instance.new("Part")
+airPart.Size, airPart.Transparency, airPart.Anchored = Vector3.new(7, 0.5, 7), 1, true
+AirToggle.MouseButton1Click:Connect(function() airWalking = not airWalking AirToggle.Text = airWalking and "INVISIBLE PATH: ON" or "INVISIBLE PATH: OFF" if not airWalking then airPart.Parent = nil end end)
+
+RunService.RenderStepped:Connect(function()
+    if airWalking and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then airPart.Parent, airPart.CFrame = workspace, player.Character.HumanoidRootPart.CFrame * CFrame.new(0, -3.25, 0) end
+    if player.Character and player.Character:FindFirstChild("Humanoid") then player.Character.Humanoid.WalkSpeed = tonumber(SpeedBox.Text) or 16 end
+end)
+
+local currentStage = 1
+ResetBtn.MouseButton1Click:Connect(function() currentStage = 1 end)
+
+FoldBtn.MouseButton1Click:Connect(function()
+    local isFoldedNow = (MainFrame.Size.Y.Offset > 50)
+    MainFrame:TweenSize(isFoldedNow and UDim2.new(0, 220, 0, 35) or UDim2.new(0, 220, 0, 240), "Out", "Quart", 0.4, true)
+    FoldBtn.Text = isFoldedNow and "▼" or "▲"
+    Content.Visible = not isFoldedNow
+end)
+
+ObbyToggle.MouseButton1Click:Connect(function()
+    local active = (ObbyToggle.Text == "AUTO CHECKPOINT: START")
+    ObbyToggle.Text = active and "AUTO CHECKPOINT: RUNNING" or "AUTO CHECKPOINT: START"
+    if active then
+        task.spawn(function()
+            local f = workspace:FindFirstChild("Checkpoints") or workspace:FindFirstChild("Stages")
+            if not f then return end
+            local s = f:GetChildren()
+            table.sort(s, function(a,b) return tonumber(a.Name) < tonumber(b.Name) end)
+            for i = currentStage, #s do
+                if ObbyToggle.Text ~= "AUTO CHECKPOINT: RUNNING" then break end
+                currentStage = i
+                if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then player.Character.HumanoidRootPart.CFrame = (s[i]:IsA("Model") and s[i]:GetModelCFrame() or s[i].CFrame) + Vector3.new(0,3,0) end
+                task.wait(0.6)
+            end
+        end)
+    end
+end) 
